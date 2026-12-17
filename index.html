@@ -85,6 +85,7 @@
       <button id="prev">이전</button>
       <button id="next" class="primary">다음</button>
     </div>
+    <div style="margin-top:10px;font-size:11px;color:#a8a29e;text-align:center">단축키: 숫자 1~4 선지 선택 · Enter 다음 문제</div>
   </div>
 
   <div id="v-res" class="card hide">
@@ -254,7 +255,28 @@ function showHistory() {
 }
 
 document.getElementById('btn-en').onclick = e => { st.showEn = !st.showEn; e.target.textContent = st.showEn ? '선지 영어 ON' : '선지 영어 OFF'; e.target.classList.toggle('primary', st.showEn); render(); };
-document.getElementById('btn-all').onclick = () => start(QUIZ_DATA, '전체 랜덤');
+document.getElementById('btn-all').onclick = () => document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.getElementById('v-quiz').classList.contains('hide')) return;
+  const item = st.list[st.idx];
+  if (!item) return;
+  if (['1', '2', '3', '4'].includes(e.key)) {
+    if (st.ans[item.id] !== undefined) return;
+    const idx = Number(e.key) - 1;
+    if (st.optsMap[item.id] && idx < st.optsMap[item.id].length) {
+      e.preventDefault();
+      st.ans[item.id] = idx;
+      render();
+    }
+  } else if (e.key === 'Enter') {
+    if (st.ans[item.id] === undefined) return;
+    e.preventDefault();
+    if (st.idx < st.list.length - 1) { st.idx++; render(); }
+    else showResult();
+  }
+});
+
+start(QUIZ_DATA, '전체 랜덤');
 document.getElementById('btn-bm').onclick = () => {
   const bms = QUIZ_DATA.filter(q => st.bm.has(qKey(q)));
   if (!bms.length) { showToast('북마크한 문제가 없습니다. 문제 화면 우측 상단 ☆ 북마크를 먼저 눌러주세요.'); return; }
